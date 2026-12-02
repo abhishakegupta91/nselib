@@ -424,6 +424,23 @@ class CapitalMarketHelper:
             return req.json()
         raise NSEdataNotFound("Resource not available")
 
+    def _fetch_live_analysis(self, endpoint: str, origin_path: str) -> dict:
+        url = f"{self.BASE_API_URL}/{endpoint}"
+        origin = f"{self.BASE_URL}/{origin_path}"
+        req = nse_urlfetch(url, origin_url=origin)
+        if req.status_code == 200:
+            return req.json()
+        raise NSEdataNotFound("Resource not available")
+
+    def get_live_advances(self) -> dict:
+        return self._fetch_live_analysis("live-analysis-advance", "market-data/advance")
+
+    def get_live_declines(self) -> dict:
+        return self._fetch_live_analysis("live-analysis-decline", "market-data/decline")
+
+    def get_live_volume_gainers(self) -> dict:
+        return self._fetch_live_analysis("live-analysis-volume-gainers", "market-data/volume-gainers")
+
     def get_business_growth_cm_segment_yearly(self) -> dict:
         url = f"{self.BASE_API_URL}/business-growth-cm-segment"
         origin = f"{self.BASE_URL}/market-data/business-growth"

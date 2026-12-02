@@ -1143,6 +1143,34 @@ def most_active_equities(fetch_by: str = "value"):
     return pd.DataFrame(data_json["data"])
 
 
+def _extract_live_rows(data_json: dict, nested_key: str) -> pd.DataFrame:
+    """Normalize NSE live-analysis payloads where rows sit under a nested key or top-level 'data'."""
+    nested = data_json.get(nested_key)
+    if isinstance(nested, dict) and isinstance(nested.get("data"), list):
+        return pd.DataFrame(nested["data"])
+    if isinstance(data_json.get("data"), list):
+        return pd.DataFrame(data_json["data"])
+    return pd.DataFrame()
+
+
+def live_advances() -> pd.DataFrame:
+    """Fetch live NSE advancing equities from `/api/live-analysis-advance`."""
+    logger.debug("Fetching data for live_advances")
+    return _extract_live_rows(cm_helper.get_live_advances(), "advance")
+
+
+def live_declines() -> pd.DataFrame:
+    """Fetch live NSE declining equities from `/api/live-analysis-decline`."""
+    logger.debug("Fetching data for live_declines")
+    return _extract_live_rows(cm_helper.get_live_declines(), "decline")
+
+
+def live_volume_gainers() -> pd.DataFrame:
+    """Fetch live NSE volume gainers from `/api/live-analysis-volume-gainers`."""
+    logger.debug("Fetching data for live_volume_gainers")
+    return _extract_live_rows(cm_helper.get_live_volume_gainers(), "volume")
+
+
 def total_traded_stocks():
     """To get all total traded stocks detail in live market, after market hour it will get as per last traded value
 
