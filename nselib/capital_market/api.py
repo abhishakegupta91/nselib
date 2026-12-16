@@ -314,6 +314,18 @@ def bulk_deal_data(
     )
 
 
+def latest_deals_file(kind: str = "bulk") -> pd.DataFrame:
+    """Every bulk (or block) deal of the latest session from NSE's archive file, with the same columns as
+    bulk_deal_data (Date, Symbol, SecurityName, ClientName, Buy/Sell, QuantityTraded, TradePrice/Wght.Avg.Price,
+    Remarks). Only the latest session: for history use bulk_deal_data, which NSE caps at 70 rows a request.
+
+    :param kind: 'bulk' or 'block'
+    """
+    if kind not in ("bulk", "block"):
+        raise ValueError("kind must be 'bulk' or 'block'")
+    return cm_helper.get_deals_archive(kind)
+
+
 def block_deals_data(
     from_date: Optional[str] = None,
     to_date: Optional[str] = None,

@@ -326,6 +326,18 @@ class CapitalMarketHelper:
             raise FileNotFoundError(f"Data not found for {use_date}")
         return pd.read_csv(BytesIO(req.content))
 
+    def get_deals_archive(self, kind: str) -> pd.DataFrame:
+        """The latest session's full bulk or block deal list (NSE replaces the file after each close).
+
+        The JSON endpoint behind bulk_deal_data returns at most 70 rows a request; this file has every deal."""
+        url = f"https://nsearchives.nseindia.com/content/equities/{kind}.csv"
+        req = nse_urlfetch(url)
+        if req.status_code != 200:
+            raise FileNotFoundError(f"{kind}.csv not available")
+        df = pd.read_csv(BytesIO(req.content), dtype=str)
+        df.columns = [name.replace(" ", "") for name in df.columns]
+        return df[df["Date"].str.upper() != "NO RECORDS"].reset_index(drop=True)
+
     def get_week_52_high_low_report(self, use_date: str) -> pd.DataFrame:
         url = f"https://nsearchives.nseindia.com/archives/cm/52wk/CM_52_wk_High_low_{use_date}.csv"
         req = nse_urlfetch(url)
